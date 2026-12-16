@@ -248,6 +248,39 @@
   }
   @media (max-width: 420px) { .brief { grid-template-columns: repeat(2, 1fr); } }
   [hidden] { display: none !important; }
+
+  /* Sync, funil, ajustes ===================================== */
+  .sync-pill { display:inline-flex; align-items:center; gap:6px; font-size:inherit; color:inherit; text-decoration:underline; text-underline-offset:3px; background:none; border:0; padding:0; cursor:pointer; font-family:var(--sans); }
+  .sync-pill i { width:8px; height:8px; border-radius:50%; background:var(--sand); display:inline-block; }
+  .sync-pill.on i { background:var(--forest); } .sync-pill.err i { background:var(--terracotta); }
+  .funil { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(240px,1fr); gap:12px; overflow-x:auto; padding:8px 0 32px; scroll-snap-type:x mandatory; }
+  .fcol { background:rgba(195,191,168,.22); border-radius:6px; padding:10px; min-height:220px; scroll-snap-align:start; transition:background .15s; }
+  .fcol.over { background:rgba(69,149,141,.22); }
+  .fcol h3 { font-family:var(--sans); font-size:12px; letter-spacing:.08em; text-transform:uppercase; margin:2px 2px 10px; display:flex; justify-content:space-between; color:var(--espresso); }
+  .fcol h3 b { font-weight:600; color:var(--ink-muted); }
+  .fcard { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--c, var(--terracotta)); border-radius:4px; padding:10px 10px 8px; margin-bottom:8px; cursor:grab; font-size:13px; line-height:1.35; }
+  .fcard:active { cursor:grabbing; } .fcard.dragging { opacity:.45; }
+  .fcard strong { display:block; font-size:14px; margin-bottom:2px; }
+  .fcard .m { color:var(--ink-soft); font-size:12px; }
+  .fcard select { width:100%; margin-top:8px; font-size:12px; padding:5px; }
+  .fcard .fl { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:6px; font-size:12px; }
+  .fcard .fl a { color:var(--teal); }
+  .fempty { color:var(--ink-muted); font-size:12px; padding:8px 4px; }
+  .aj { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin:8px 0 40px; }
+  .aj-b { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:18px; }
+  .aj-b h3 { margin:0 0 6px; font-family:var(--serif); font-size:24px; font-weight:500; }
+  .aj-b p { color:var(--ink-soft); font-size:13px; line-height:1.5; margin:0 0 12px; }
+  .aj-b label { display:block; font-size:12px; color:var(--ink-soft); margin:10px 0 4px; }
+  .aj-b input[type=text], .aj-b input[type=number] { width:100%; padding:8px 10px; border:1px solid var(--line-strong); border-radius:4px; font:inherit; font-size:14px; background:#fff; box-sizing:border-box; }
+  .aj-b .row2 { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .aj-st { font-size:13px; padding:8px 10px; border-radius:4px; background:rgba(195,191,168,.25); margin-bottom:6px; }
+  .aj-st.on { background:rgba(47,100,0,.1); color:var(--pine); } .aj-st.err { background:rgba(199,89,55,.12); color:var(--terracotta); }
+  .w-row { display:grid; grid-template-columns:110px 1fr 34px; align-items:center; gap:10px; margin:8px 0; font-size:13px; }
+  .w-row input { width:100%; accent-color:var(--terracotta); }
+  .w-row b { text-align:right; font-variant-numeric:tabular-nums; }
+  .conta { font-size:12.5px; line-height:1.45; background:rgba(218,147,33,.12); border-radius:4px; padding:7px 9px; margin:8px 0; }
+  .gcal { display:inline-block; margin-top:8px; font-size:12.5px; color:var(--teal); }
+  @media (max-width: 640px) { .funil { grid-auto-columns:82%; } .w-row { grid-template-columns:96px 1fr 30px; } }
 </style>
 </head>
 <body>
@@ -267,7 +300,7 @@
       <div><span class="kick">Orçamento</span><b>caso a caso</b></div>
       <div><span class="kick">Fechar em</span><b>3 – 6 meses</b></div>
     </div>
-    <p class="updated">Última atualização: 16 de dezembro de 2026 · refresh diário às 7h30</p>
+    <p class="updated"><button class="sync-pill" id="sync-pill" type="button" title="Compartilhamento"><i></i><span>Só neste aparelho</span></button> · Última atualização: 16 de dezembro de 2026 · refresh diário às 7h30</p>
   </div>
   <div class="stripe" aria-hidden="true"><i style="background:#C75937"></i><i style="background:#DA9321"></i><i style="background:#45958D"></i><i style="background:#74386B"></i><i style="background:#2F6400"></i><i style="background:#174900"></i><i style="background:#C3BFA8"></i></div>
 </header>
@@ -282,11 +315,13 @@
     <nav class="tabs">
       <button data-tab="terrenos" class="on">Terrenos<span class="n" id="n-terrenos"></span></button>
       <button data-tab="acomp">Meu acompanhamento<span class="n" id="n-acomp"></span></button>
+      <button data-tab="funil">Funil<span class="n" id="n-funil"></span></button>
       <button data-tab="nao">Não interessa<span class="n" id="n-nao"></span></button>
       <button data-tab="mapa">Mapa</button>
       <button data-tab="regioes">Regiões<span class="n" id="n-regioes"></span></button>
       <button data-tab="corretores">Corretores<span class="n" id="n-corretores"></span></button>
       <button data-tab="portais">Buscar nos portais</button>
+      <button data-tab="ajustes">Ajustes</button>
     </nav>
   </div>
 </div>
@@ -320,7 +355,7 @@
   <section id="tab-acomp" hidden>
     <div class="sec-h"><h2>Meu acompanhamento</h2><p id="acomp-meta"></p></div>
     <div class="trk-actions"><button class="btn" id="exp-csv">Exportar CSV</button><button class="btn" id="exp-json">Fazer backup</button><button class="btn" id="imp-json">Restaurar backup</button><input type="file" id="imp-file" accept="application/json" hidden></div>
-    <div class="note">Favoritos, contatos e comentários ficam salvos neste navegador. O refresh semanal não apaga nada. Pra levar pra outro computador ou celular, faça um backup aqui e restaure lá.</div>
+    <div class="note" id="acomp-note">Favoritos, contatos e comentários ficam salvos neste navegador. Pra ver as mesmas marcações em outro aparelho e com o Teti, conecte a chave da equipe na aba Ajustes.</div>
     <div id="acomp"></div>
   </section>
 
@@ -330,7 +365,7 @@
   </section>
 
   <section id="tab-mapa" hidden>
-    <div class="sec-h"><h2>Mapa</h2><p>Cada ponto é uma área ativa, posicionada no centro da cidade. O círculo marca 90 km em linha reta de São Paulo. Os filtros da aba Terrenos valem aqui.</p></div>
+    <div class="sec-h"><h2>Mapa</h2><p>Cada ponto é uma área ativa, posicionada no centro da cidade. O círculo marca 90 km em linha reta de São Paulo. Os filtros da aba Terrenos valem aqui. No canto do mapa dá pra trocar pra Relevo, que mostra curvas de nível e serra, ou pra Satélite.</p></div>
     <div id="map"></div>
     <p class="map-note">A posição é a da cidade, não a do terreno, porque os anúncios não trazem a localização exata. Pra ver o terreno, use o link de satélite no card.</p>
   </section>
@@ -348,6 +383,37 @@
   <section id="tab-portais" hidden>
     <div class="sec-h"><h2>Buscar nos portais</h2><p>Atalhos já filtrados para fazenda e sítio de 30 a 50 ha.</p></div>
     <div id="portals"></div>
+  </section>
+  <section id="tab-funil" hidden>
+    <div class="sec-h"><h2>Funil</h2><p>Cada área com favorito ou contato vira um cartão. Arraste o cartão pra coluna da etapa, ou troque a etapa no seletor do cartão. A busca do topo vale aqui.</p></div>
+    <div class="funil" id="funil"></div>
+  </section>
+
+  <section id="tab-ajustes" hidden>
+    <div class="sec-h"><h2>Ajustes</h2><p>Compartilhamento, pesos do score e conta rápida. O que vocês mudarem aqui vale pros dois quando o compartilhamento está ligado.</p></div>
+    <div class="aj">
+      <div class="aj-b">
+        <h3>Compartilhar com o Teti</h3>
+        <p>Com a chave da equipe, favoritos, status, comentários, diligência, corretores e ajustes ficam iguais em qualquer aparelho. Sem a chave, tudo continua salvo só neste navegador.</p>
+        <div class="aj-st" id="aj-st">Só neste aparelho.</div>
+        <label for="aj-me">Seu nome (aparece em "salvo por")</label><input type="text" id="aj-me" placeholder="Bru ou Teti" autocomplete="off">
+        <label for="aj-key">Chave da equipe</label><input type="text" id="aj-key" placeholder="haven-xxxxx-xxxxx-xxxxx" autocomplete="off" spellcheck="false">
+        <div class="row2"><button class="btn" id="aj-connect" type="button">Conectar</button><button class="btn" id="aj-link" type="button">Copiar link com a chave</button><button class="btn" id="aj-off" type="button">Desconectar</button></div>
+      </div>
+      <div class="aj-b">
+        <h3>Pesos do score</h3>
+        <p>Quanto cada critério pesa no score de 0 a 100. Zero tira o critério da conta. A ordem dos terrenos muda na hora.</p>
+        <div id="aj-w"></div>
+        <div class="row2"><button class="btn" id="aj-w-reset" type="button">Voltar ao padrão</button></div>
+      </div>
+      <div class="aj-b">
+        <h3>Conta rápida</h3>
+        <p>Com o ticket e o custo de urbanização preenchidos, cada card mostra terra mais urbanização por casa e quanto isso pesa no ticket. Em branco, a conta não aparece.</p>
+        <label for="aj-ticket">Ticket médio de venda por casa (R$)</label><input type="number" id="aj-ticket" min="0" step="50000" placeholder="ex.: 2500000">
+        <label for="aj-urb">Urbanização e infraestrutura por lote (R$)</label><input type="number" id="aj-urb" min="0" step="10000" placeholder="ex.: 150000">
+        <label for="aj-casas">Número de casas</label><input type="number" id="aj-casas" min="1" step="1" placeholder="80">
+      </div>
+    </div>
   </section>
 </main>
 
@@ -367,13 +433,17 @@
   "use strict";
   const RAIO_LABEL = "★ Raio prioritário · entre Boa Vista e Cacau Park";
   const CK = "mh-cand-v11", BK = "mh-brok-v3", TK = "mh-track-v1", UK = "haven-cockpit-ui-v1";
-  const TSTAT = {novo:"Novo", visto:"Abri o anúncio", gostei:"Gostei", contatado:"Falei com o corretor", visita:"Visita marcada", visitado:"Já visitei", proposta:"Proposta", dispensado:"Vimos, não interessa"};
+  const TSTAT = {novo:"Novo", visto:"Abri o anúncio", gostei:"Gostei", contatado:"Falei com o corretor", visita:"Visita marcada", visitado:"Já visitei", proposta:"Proposta", diligencia:"Em diligência", dispensado:"Vimos, não interessa"};
   const TORDER = Object.keys(TSTAT);
-  const CONTACTED = ["contatado","visita","visitado","proposta"];
+  const CONTACTED = ["contatado","visita","visitado","proposta","diligencia"];
   const BSTAT = { contatar: "A contatar", contatado: "Contatado", conversa: "Em conversa", visita: "Visitando", descartado: "Descartado" };
   const BAND = [["#C75937","#fff"],["#45958D","#fff"],["#74386B","#fff"],["#2F6400","#fff"],["#DA9321","#2A2521"],["#174900","#fff"],["#3F3832","#ECE8E4"],["#C3BFA8","#2A2521"]];
-  const CRIT_W = {acesso:1.2, area:1.3, topografia:1.0, distancia:1.0, infra:1.0, preco:1.5, aprovacoes:1.2};
-  const CRIT_MAX = Object.values(CRIT_W).reduce((a,b) => a + 5*b, 0);
+  const DEF_W = {acesso:1.2, area:1.3, topografia:1.0, distancia:1.0, infra:1.0, preco:1.5, aprovacoes:1.2};
+  const CRIT_L = {acesso:"Acesso", area:"Área", topografia:"Topografia", distancia:"Distância de SP", infra:"Infraestrutura", preco:"Preço", aprovacoes:"Aprovações"};
+  const FK = "haven-cockpit-cfg-v1", SK = "haven-cockpit-sync-v1";
+  let cfg = Object.assign({ w: {}, ticket: "", urb: "", casas: "" }, (function(){ try { return JSON.parse(localStorage.getItem(FK)) || {}; } catch (e) { return {}; } })());
+  const W = k => (cfg.w && cfg.w[k] != null && cfg.w[k] !== "") ? Number(cfg.w[k]) : DEF_W[k];
+  const critMax = () => Object.keys(DEF_W).reduce((a,k) => a + 5*W(k), 0) || 1;
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -382,7 +452,7 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
-  const score = c => c.scores ? Math.round(Object.entries(c.scores).reduce((a,[k,v]) => a + v*(CRIT_W[k]||0), 0) / CRIT_MAX * 100) : 0;
+  const score = c => c.scores ? Math.round(Object.entries(c.scores).reduce((a,[k,v]) => a + v*(DEF_W[k] != null ? W(k) : 0), 0) / critMax() * 100) : 0;
   const kmOf = c => c.km_sp || CITY_KM[c.cidade] || 0;
   const rhaOf = c => c.precoNum && c.area_ha ? Math.round(c.precoNum / c.area_ha / 1000) : 0;
   const isInactive = c => /LINK INATIVO/i.test(c.notas || "");
@@ -404,7 +474,7 @@
 
   /* ---------- state ---------- */
   const favMap = {}; store.get(CK, []).forEach(o => { if (o && o.id) favMap[o.id] = o; });
-  const cands = SEED_CANDIDATES.map(x => ({ ...x, favorite: !!(favMap[x.id] && favMap[x.id].favorite), hidden: !!(favMap[x.id] && favMap[x.id].hidden) }));
+  const cands = SEED_CANDIDATES.map(x => ({ ...x, favorite: !!(favMap[x.id] && favMap[x.id].favorite), hidden: !!(favMap[x.id] && favMap[x.id].hidden), fupd: (favMap[x.id] && favMap[x.id].updated) || "" }));
   let brokers = store.get(BK, null) || SEED_BROKERS.map(b => ({ ...b }));
   SEED_BROKERS.forEach(b => { if (!brokers.some(x => x.id === b.id)) brokers.push({ ...b }); });
   let track = store.get(TK, {}) || {};
@@ -412,14 +482,95 @@
   if (!Array.isArray(ui.compare)) ui.compare = [];
   if (!["","5","10","15","20"].includes(String(ui.budget))) ui.budget = "";
   if (ui.status === "dispensado" || ui.status === "") ui.status = "ativos";
-  const saveC = () => store.set(CK, cands.map(c => ({ id: c.id, favorite: c.favorite, hidden: c.hidden })));
+  const saveC = () => store.set(CK, cands.map(c => ({ id: c.id, favorite: c.favorite, hidden: c.hidden, updated: c.fupd || "" })));
   const saveB = () => store.set(BK, brokers);
   const saveT = () => store.set(TK, track);
   const saveU = () => store.set(UK, { tab: ui.tab, sort: ui.sort, km: ui.km, cities: ui.cities, area: ui.area, budget: ui.budget, status: ui.status, chips: ui.chips, group: ui.group, compare: ui.compare });
   const tget = id => track[id] || {};
   const tstat = id => tget(id).status || "novo";
   const contacted = id => CONTACTED.includes(tstat(id)) || !!tget(id).falou;
-  function tset(id, patch) { track[id] = Object.assign({}, track[id] || {}, patch, { updated: new Date().toISOString() }); saveT(); }
+  function tset(id, patch) { track[id] = Object.assign({}, track[id] || {}, patch, { updated: new Date().toISOString(), by: sync.me || "" }); saveT(); sync.queue("t:" + id, track[id]); }
+  function fset(c) { c.fupd = new Date().toISOString(); saveC(); sync.queue("f:" + c.id, { favorite: c.favorite, hidden: c.hidden, updated: c.fupd, by: sync.me || "" }); }
+  function bset(b) { b.updated = new Date().toISOString(); saveB(); sync.queue("b:" + b.id, b); }
+  function cset() { cfg.updated = new Date().toISOString(); try { localStorage.setItem(FK, JSON.stringify(cfg)); } catch (e) {} sync.queue("cfg", cfg); }
+  const fmtR = n => n >= 1e6 ? "R$ " + (Math.round(n / 1e5) / 10).toLocaleString("pt-BR") + "M" : "R$ " + Math.round(n / 1000).toLocaleString("pt-BR") + " mil";
+  function contaHTML(c) {
+    const tk = Number(cfg.ticket) || 0, ub = Number(cfg.urb) || 0, n = Number(cfg.casas) || 80;
+    if ((!tk && !ub) || !c.precoNum) return "";
+    const terra = c.precoNum / n, tot = terra + ub;
+    return '<div class="conta"><b>Conta rápida (' + n + ' casas):</b> terra ' + fmtR(terra) + ' por casa' + (ub ? ' + urbanização ' + fmtR(ub) + ' = ' + fmtR(tot) : '') + (tk ? ' · ' + Math.round(tot / tk * 100) + '% do ticket de ' + fmtR(tk) : '') + '</div>';
+  }
+  function gcalUrl(c, t) {
+    if (!t.visita) return "";
+    const d = new Date(t.visita); if (isNaN(d)) return "";
+    const f = x => x.getFullYear() + String(x.getMonth() + 1).padStart(2, "0") + String(x.getDate()).padStart(2, "0") + "T" + String(x.getHours()).padStart(2, "0") + String(x.getMinutes()).padStart(2, "0") + "00";
+    const e = new Date(d.getTime() + 2 * 3600e3);
+    const det = [c.nome, c.area_ha + " ha · " + (c.preco || ""), [t.nome, t.imob || c.corretora, t.tel || c.tel].filter(Boolean).join(" · "), c.link || "", t.notas || ""].filter(Boolean).join("\n");
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Visita · " + c.nome) + "&dates=" + f(d) + "/" + f(e) + "&ctz=America/Sao_Paulo&details=" + encodeURIComponent(det) + "&location=" + encodeURIComponent([c.bairro && !/endere|informad/i.test(c.bairro) ? c.bairro.split("·")[0].trim() : "", c.cidade, "SP"].filter(Boolean).join(", "));
+  }
+  const whenTxt = iso => iso ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+
+  /* ---------- sync (Supabase) ---------- */
+  const sync = (function () {
+    const URL0 = "https://fapighshlsqbrixlqend.supabase.co/rest/v1/cockpit_marks", ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZhcGlnaHNobHNxYnJpeGxxZW5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MjcxMDYsImV4cCI6MjEwODEwMzEwNn0.SQzJTPa5sldGl_hNQx1ijdb77FylOoCk2GhdSxzgH2A";
+    let st = (function(){ try { return JSON.parse(localStorage.getItem(SK)) || {}; } catch (e) { return {}; } })();
+    const m = /[#&]chave=([\w-]{16,})/.exec(location.hash || "");
+    if (m) { st.key = m[1]; try { localStorage.setItem(SK, JSON.stringify(st)); } catch (e) {} history.replaceState(null, "", location.pathname + location.search); }
+    const api = { me: st.me || "", key: st.key || "", state: st.key ? "wait" : "off", last: "", err: "" };
+    const pend = {}; let timer = null, pulling = false;
+    const save = () => { try { localStorage.setItem(SK, JSON.stringify({ key: api.key, me: api.me })); } catch (e) {} };
+    const H = () => ({ apikey: ANON, Authorization: "Bearer " + ANON, "x-haven-key": api.key, "Content-Type": "application/json" });
+    api.setMe = v => { api.me = v.trim(); save(); };
+    api.setKey = v => { api.key = v.trim(); api.state = api.key ? "wait" : "off"; save(); };
+    api.queue = (k, v) => { if (!api.key) return; pend[k] = v; clearTimeout(timer); timer = setTimeout(api.flush, 700); };
+    api.flush = async () => {
+      const ks = Object.keys(pend); if (!ks.length || !api.key) return;
+      const rows = ks.map(k => ({ team: api.key, k, v: pend[k], by_name: api.me || null }));
+      ks.forEach(k => delete pend[k]);
+      try {
+        const r = await fetch(URL0 + "?on_conflict=team,k", { method: "POST", headers: Object.assign(H(), { Prefer: "resolution=merge-duplicates,return=minimal" }), body: JSON.stringify(rows) });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        api.state = "on"; api.last = new Date().toISOString(); api.err = "";
+      } catch (e) { rows.forEach(x => { if (!(x.k in pend)) pend[x.k] = x.v; }); api.state = "err"; api.err = String(e.message || e); clearTimeout(timer); timer = setTimeout(api.flush, 15000); }
+      api.onstate && api.onstate();
+    };
+    api.pull = async () => {
+      if (!api.key || pulling) return; pulling = true;
+      try {
+        const r = await fetch(URL0 + "?select=k,v,by_name,updated_at", { headers: H(), cache: "no-store" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const rows = await r.json();
+        api.state = "on"; api.last = new Date().toISOString(); api.err = ""; api.count = rows.length;
+        api.onrows && api.onrows(rows);
+      } catch (e) { api.state = "err"; api.err = String(e.message || e); }
+      pulling = false; api.onstate && api.onstate();
+    };
+    return api;
+  })();
+  function applyRows(rows) {
+    const seen = new Set(); let changed = false;
+    rows.forEach(r => {
+      seen.add(r.k); const v = r.v || {};
+      if (r.k.startsWith("t:")) { const id = r.k.slice(2), a = track[id]; if (!a || (v.updated || "") > (a.updated || "")) { track[id] = v; changed = true; } else if ((a.updated || "") > (v.updated || "")) sync.queue(r.k, a); }
+      else if (r.k.startsWith("f:")) { const c = cands.find(x => x.id === r.k.slice(2)); if (!c) return; if ((v.updated || "") > (c.fupd || "")) { c.favorite = !!v.favorite; c.hidden = !!v.hidden; c.fupd = v.updated || ""; changed = true; } else if ((c.fupd || "") > (v.updated || "")) sync.queue(r.k, { favorite: c.favorite, hidden: c.hidden, updated: c.fupd, by: sync.me || "" }); }
+      else if (r.k.startsWith("b:")) { const id = r.k.slice(2), i = brokers.findIndex(x => x.id === id), a = brokers[i]; if (!a) { brokers.push(v); changed = true; } else if ((v.updated || "") > (a.updated || "")) { brokers[i] = v; changed = true; } else if ((a.updated || "") > (v.updated || "")) sync.queue(r.k, a); }
+      else if (r.k === "cfg") { if ((v.updated || "") > (cfg.updated || "")) { cfg = Object.assign({ w: {}, ticket: "", urb: "", casas: "" }, v); try { localStorage.setItem(FK, JSON.stringify(cfg)); } catch (e) {} changed = true; } else if ((cfg.updated || "") > (v.updated || "")) sync.queue("cfg", cfg); }
+    });
+    Object.keys(track).forEach(id => { if (!seen.has("t:" + id)) sync.queue("t:" + id, track[id]); });
+    cands.forEach(c => { if ((c.favorite || c.hidden || c.fupd) && !seen.has("f:" + c.id)) sync.queue("f:" + c.id, { favorite: c.favorite, hidden: c.hidden, updated: c.fupd || new Date(0).toISOString(), by: sync.me || "" }); });
+    brokers.forEach(b => { if (b.updated && !seen.has("b:" + b.id)) sync.queue("b:" + b.id, b); });
+    if (cfg.updated && !seen.has("cfg")) sync.queue("cfg", cfg);
+    if (changed) { saveT(); saveC(); saveB(); softRender(); }
+  }
+  let pendingRender = false;
+  function softRender() {
+    const a = document.activeElement;
+    if (a && /^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName) && a.closest("[data-id],[data-bid],.aj")) { pendingRender = true; return; }
+    pendingRender = false; renderAll(); renderAjustes();
+  }
+  document.addEventListener("focusout", () => { if (pendingRender) setTimeout(() => { if (pendingRender) softRender(); }, 300); });
+  sync.onrows = applyRows;
+  sync.onstate = () => renderSync();
   let query = "";
   let terms = [];
 
@@ -497,6 +648,7 @@
       +   '<h4>' + hl(c.nome) + '</h4>'
       +   (isInactive(c) ? '<div class="inactive">Link inativo</div>' : '')
       +   '<div class="facts"><div><span class="kick">Preço</span><b>' + hl(c.preco || "—") + '</b></div><div><span class="kick">R$/ha</span><b>' + (r ? "R$ " + r + "k" : "—") + '</b></div><div><span class="kick">Por casa</span><b>' + (per ? per.toLocaleString("pt-BR") + " m²" : "—") + '</b></div></div>'
+      +   contaHTML(c)
       +   (c.corretora ? '<div class="broker"><strong>' + hl(c.corretora) + '</strong>' + (c.tel ? " · " + hl(c.tel) : "") + (c.codigo && c.codigo !== "—" ? " · cód. " + hl(c.codigo) : "") + '</div>' : '')
       +   (c.bairro ? '<div class="broker">' + hl(c.bairro) + '</div>' : '')
       +   (c.aproveitavel ? '<div class="aprov ' + c.aproveitavel + '"><b>Área aproveitável: ' + ({alta:"alta", media:"média", baixa:"baixa"})[c.aproveitavel] + '</b> · ' + hl(c.aprov_nota || "") + '</div>' : '')
@@ -515,12 +667,12 @@
       +       '<label>Imobiliária<input type="text" data-f="imob" value="' + esc(t.imob || "") + '" placeholder="' + esc(c.corretora || "") + '"></label>'
       +       '<label>Telefone<input type="tel" data-f="tel" value="' + esc(t.tel || "") + '"></label>'
       +       '<label>E-mail<input type="email" data-f="email" value="' + esc(t.email || "") + '"></label>'
-      +     '</div></details>'
+      +     '</div>' + (gcalUrl(c, t) ? '<a class="gcal" href="' + esc(gcalUrl(c, t)) + '" target="_blank" rel="noopener">Pôr a visita no Google Agenda →</a>' : '') + '</details>'
       +     '<details class="xtra"><summary>Diligência <span class="ddc">' + DD.filter(([k]) => (t.dd || {})[k]).length + '/' + DD.length + ' checados</span></summary><div class="dd-grid">'
       +       DD.map(([k, l]) => '<label><input type="checkbox" data-dd="' + k + '"' + ((t.dd || {})[k] ? " checked" : "") + '> ' + l + '</label>').join("")
       +     '</div></details>'
       +     '<label class="cmp-tick"><input type="checkbox" data-act="cmp"' + (ui.compare.includes(c.id) ? " checked" : "") + '> Comparar</label>'
-      +     '<div class="saved">' + (t.updated ? "salvo em " + new Date(t.updated).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "") + '</div>'
+      +     '<div class="saved">' + (t.updated ? "salvo" + (t.by ? " por " + esc(t.by) : "") + " em " + new Date(t.updated).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "") + '</div>'
       +   '</div>'
       +   '<div class="actions">' + (c.link ? '<a href="' + esc(c.link) + '" target="_blank" rel="noopener" data-act="open">' + linkText + ' →</a>' : '<span></span>')
       +   (st === "dispensado" ? '<button class="back" data-act="back">Voltar pra lista</button>' : '<button class="nope" data-act="nope">Vimos, não interessa</button>') + '</div>'
@@ -616,7 +768,13 @@
     if (ui.tab !== "mapa" || typeof L === "undefined") { if (typeof L === "undefined" && ui.tab === "mapa") $("#map").innerHTML = '<div class="empty">O mapa não carregou. Confira a conexão e recarregue a página.</div>'; return; }
     if (!map) {
       map = L.map("map", { scrollWheelZoom: false }).setView([-23.3, -46.9], 8);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 17, attribution: "© OpenStreetMap" }).addTo(map);
+      const base = {
+        "Mapa": L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }),
+        "Relevo": L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", { maxZoom: 17, attribution: "© OpenStreetMap · © OpenTopoMap (CC-BY-SA)" }),
+        "Satélite": L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "Imagens © Esri, Maxar, Earthstar Geographics" })
+      };
+      base["Mapa"].addTo(map);
+      L.control.layers(base, null, { collapsed: false, position: "topright" }).addTo(map);
       L.circle([-23.5505, -46.6333], { radius: 90000, color: "#C75937", weight: 1.5, fillOpacity: .04 }).addTo(map);
       L.circleMarker([-23.5505, -46.6333], { radius: 6, color: "#3F3832", fillColor: "#3F3832", fillOpacity: 1 }).addTo(map).bindTooltip("São Paulo");
       layer = L.layerGroup().addTo(map);
@@ -636,6 +794,67 @@
       });
     });
   }
+  const FCOLS = [["pre","Favoritos, ainda sem contato"],["contatado","Contatado"],["visita","Visita marcada"],["visitado","Visitado"],["proposta","Proposta"],["diligencia","Em diligência"]];
+  function colOf(c) { const st = tstat(c.id); if (st === "dispensado" || c.hidden) return null; if (FCOLS.some(([k]) => k === st) && st !== "pre") return st; if (contacted(c.id)) return "contatado"; if (c.favorite || st === "gostei") return "pre"; return null; }
+  function renderFunil() {
+    const cols = Object.fromEntries(FCOLS.map(([k]) => [k, []]));
+    cands.forEach(c => { const k = colOf(c); if (k && (!terms.length || matches(hay(c)))) cols[k].push(c); });
+    let total = 0;
+    $("#funil").innerHTML = FCOLS.map(([k, label]) => {
+      const arr = cols[k].sort((a,b) => (tget(b.id).updated || "").localeCompare(tget(a.id).updated || "")); total += arr.length;
+      return '<div class="fcol" data-col="' + k + '"><h3>' + label + '<b>' + arr.length + '</b></h3>' + (arr.length ? arr.map(c => {
+        const t = tget(c.id), [bg] = BAND[hash(c.cidade || c.regiao) % BAND.length], dd = DD.filter(([x]) => (t.dd || {})[x]).length, g = gcalUrl(c, t);
+        return '<div class="fcard" draggable="true" data-id="' + esc(c.id) + '" style="--c:' + bg + '"><strong>' + (c.favorite ? "★ " : "") + hl(c.nome) + '</strong>'
+          + '<div class="m">' + esc(c.cidade) + ' · ' + fmtHa(c.area_ha) + ' ha · ' + esc(c.preco || "—") + '</div>'
+          + '<div class="fl">' + (t.visita ? '<span>Visita ' + esc(whenTxt(t.visita)) + '</span>' : '') + (g ? '<a href="' + esc(g) + '" target="_blank" rel="noopener">agenda</a>' : '') + (dd ? '<span>Diligência ' + dd + '/' + DD.length + '</span>' : '') + (c.link ? '<a href="' + esc(c.link) + '" target="_blank" rel="noopener" data-act="open">anúncio</a>' : '') + '</div>'
+          + (t.updated ? '<div class="m" style="margin-top:4px">' + (t.by ? esc(t.by) + ' · ' : '') + esc(whenTxt(t.updated)) + '</div>' : '')
+          + '<select data-f="status" aria-label="Etapa">' + TORDER.map(s => '<option value="' + s + '"' + (s === tstat(c.id) ? " selected" : "") + '>' + TSTAT[s] + '</option>').join("") + '</select></div>';
+      }).join("") : '<div class="fempty">Arraste um cartão pra cá.</div>') + '</div>';
+    }).join("");
+    $("#n-funil").textContent = total;
+  }
+  let dragId = null;
+  document.addEventListener("dragstart", e => { const f = e.target.closest && e.target.closest(".fcard"); if (!f) return; dragId = f.dataset.id; f.classList.add("dragging"); try { e.dataTransfer.setData("text/plain", dragId); e.dataTransfer.effectAllowed = "move"; } catch (x) {} });
+  document.addEventListener("dragend", e => { document.querySelectorAll(".fcard.dragging").forEach(x => x.classList.remove("dragging")); document.querySelectorAll(".fcol.over").forEach(x => x.classList.remove("over")); });
+  document.addEventListener("dragover", e => { const col = e.target.closest && e.target.closest(".fcol"); if (!col || !dragId) return; e.preventDefault(); document.querySelectorAll(".fcol.over").forEach(x => x !== col && x.classList.remove("over")); col.classList.add("over"); });
+  document.addEventListener("drop", e => {
+    const col = e.target.closest && e.target.closest(".fcol"); if (!col || !dragId) return; e.preventDefault();
+    const k = col.dataset.col, c = cands.find(x => x.id === dragId); dragId = null; if (!c) return;
+    if (k === "pre") { if (!c.favorite) { c.favorite = true; fset(c); } tset(c.id, { status: "gostei" }); }
+    else { const p = { status: k }; if (!tget(c.id).falou) p.falou = new Date().toISOString().slice(0, 10); tset(c.id, p); }
+    renderAll();
+  });
+  function renderSync() {
+    const pill = $("#sync-pill"), st = sync.state;
+    pill.className = "sync-pill" + (st === "on" ? " on" : st === "err" ? " err" : "");
+    pill.querySelector("span").textContent = st === "on" ? "Compartilhado" + (sync.me ? " · " + sync.me : "") : st === "err" ? "Sem conexão com a base" : st === "wait" ? "Conectando…" : "Só neste aparelho";
+    const box = $("#aj-st"); if (!box) return;
+    box.className = "aj-st" + (st === "on" ? " on" : st === "err" ? " err" : "");
+    box.textContent = st === "on" ? "Conectado. Última sincronização às " + new Date(sync.last).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + "." : st === "err" ? "Não consegui falar com a base (" + sync.err + "). Tudo continua salvo neste aparelho e sobe quando a conexão voltar." : st === "wait" ? "Conectando…" : "Só neste aparelho.";
+    const note = $("#acomp-note"); if (note) note.textContent = st === "off" ? "Favoritos, contatos e comentários ficam salvos neste navegador. Pra ver as mesmas marcações em outro aparelho e com o Teti, conecte a chave da equipe na aba Ajustes." : "Favoritos, contatos, comentários e diligência estão compartilhados pela chave da equipe. O que você marca aqui aparece pro Teti em até um minuto.";
+  }
+  function renderAjustes() {
+    if (document.activeElement && document.activeElement.closest && document.activeElement.closest(".aj")) return;
+    $("#aj-me").value = sync.me || ""; $("#aj-key").value = sync.key || "";
+    $("#aj-ticket").value = cfg.ticket || ""; $("#aj-urb").value = cfg.urb || ""; $("#aj-casas").value = cfg.casas || "";
+    $("#aj-w").innerHTML = Object.keys(DEF_W).map(k => '<div class="w-row"><span>' + CRIT_L[k] + '</span><input type="range" min="0" max="3" step="0.1" data-w="' + k + '" value="' + W(k) + '" aria-label="Peso de ' + CRIT_L[k] + '"><b>' + W(k).toFixed(1).replace(".", ",") + '</b></div>').join("");
+    renderSync();
+  }
+  document.addEventListener("input", e => {
+    const t = e.target;
+    if (t.dataset && t.dataset.w) { cfg.w = Object.assign({}, cfg.w, { [t.dataset.w]: Number(t.value) }); t.nextElementSibling.textContent = Number(t.value).toFixed(1).replace(".", ","); cset(); renderCards(); return; }
+    if (t.id === "aj-ticket" || t.id === "aj-urb" || t.id === "aj-casas") { cfg[t.id.slice(3)] = t.value; cset(); renderCards(); return; }
+  });
+  $("#aj-w-reset").addEventListener("click", () => { cfg.w = {}; cset(); renderAjustes(); renderCards(); });
+  $("#aj-me").addEventListener("change", e => { sync.setMe(e.target.value); renderSync(); });
+  $("#aj-connect").addEventListener("click", () => { sync.setMe($("#aj-me").value); const k = $("#aj-key").value.trim(); if (k.length < 16) { $("#aj-st").className = "aj-st err"; $("#aj-st").textContent = "A chave tem pelo menos 16 caracteres. Confira e tente de novo."; return; } sync.setKey(k); renderSync(); sync.pull(); });
+  $("#aj-off").addEventListener("click", () => { sync.setKey(""); renderAjustes(); });
+  $("#aj-link").addEventListener("click", async () => { const k = $("#aj-key").value.trim() || sync.key; if (!k) return; const u = location.origin + location.pathname + "#chave=" + k; try { await navigator.clipboard.writeText(u); $("#aj-link").textContent = "Link copiado"; } catch (e) { window.prompt("Copie o link:", u); } setTimeout(() => { $("#aj-link").textContent = "Copiar link com a chave"; }, 2500); });
+  $("#sync-pill").addEventListener("click", () => { ui.tab = "ajustes"; saveU(); renderAll(); window.scrollTo({ top: document.querySelector(".bar").offsetTop, behavior: "smooth" }); });
+  setInterval(() => { if (document.visibilityState === "visible") sync.pull(); }, 45000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync.pull(); });
+  window.addEventListener("pagehide", () => sync.flush());
+
   function renderCmpBar() {
     ui.compare = ui.compare.filter(id => cands.some(c => c.id === id));
     $("#cmp-bar").hidden = ui.compare.length < 1;
@@ -655,6 +874,7 @@
       + row("Por casa (80)", c => (Math.round(c.area_ha * 10000 / 80)).toLocaleString("pt-BR") + " m²")
       + row("Distância", c => "~" + kmOf(c) + " km", kmOf, true)
       + row("Aproveitável", c => c.aproveitavel ? ({alta:"Alta",media:"Média",baixa:"Baixa"})[c.aproveitavel] + " · " + esc(c.aprov_nota || "") : "sem informação")
+      + (Number(cfg.ticket) || Number(cfg.urb) ? row("Conta rápida", c => contaHTML(c).replace(/<\/?div[^>]*>/g, "") || "—") : "")
       + row("Score", c => String(score(c)), score)
       + row("Meu status", c => esc(TSTAT[tstat(c.id)]) + (contacted(c.id) ? " · contatado" : ""))
       + row("Diligência", c => { const dd = tget(c.id).dd || {}; const ok = DD.filter(([k]) => dd[k]).map(([, l]) => l); return ok.length + "/" + DD.length + (ok.length ? "<br><small>" + esc(ok.join(", ")) + "</small>" : ""); }, c => DD.filter(([k]) => (tget(c.id).dd || {})[k]).length)
@@ -675,7 +895,7 @@
   function renderAll() {
     document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === ui.tab));
     document.querySelectorAll("main > section").forEach(s => { s.hidden = s.id !== "tab-" + ui.tab; });
-    renderCards(); renderNao(); renderAcomp(); renderMap(); renderCmpBar(); renderRegions(); renderBrokers(); renderPortals();
+    renderCards(); renderNao(); renderAcomp(); renderFunil(); renderMap(); renderCmpBar(); renderRegions(); renderBrokers(); renderPortals();
   }
 
   /* ---------- controls ---------- */
@@ -701,16 +921,16 @@
   $("#group-t").addEventListener("click", () => { ui.group = !ui.group; saveU(); renderCards(); });
   $("#reset-f").addEventListener("click", () => { Object.assign(ui, { sort: "score", km: "", cities: "", area: "", budget: "", status: "ativos", chips: [] }); saveU(); syncControls(); renderCards(); });
 
-  function stamp(card, id) { const s = card && card.querySelector(".saved"); if (s) s.textContent = "salvo em " + new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); }
+  function stamp(card, id) { const s = card && card.querySelector(".saved"); if (s) s.textContent = "salvo" + (sync.me ? " por " + sync.me : "") + " em " + new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); }
   document.addEventListener("click", e => {
     const el = e.target.closest("[data-act]"); if (!el) return;
     const host = el.closest("[data-id]"); const id = host && host.dataset.id; const c = cands.find(x => x.id === id);
     const act = el.dataset.act;
     if (act === "more") { const p = el.previousElementSibling; p.classList.toggle("open"); el.textContent = p.classList.contains("open") ? "fechar" : "ler tudo"; return; }
     if (!c) return;
-    if (act === "fav") { c.favorite = !c.favorite; saveC(); renderAll(); }
+    if (act === "fav") { c.favorite = !c.favorite; fset(c); renderAll(); }
     if (act === "nope") { tset(id, { prev: tstat(id), status: "dispensado", descartado: new Date().toISOString() }); renderAll(); }
-    if (act === "back") { const t = tget(id); tset(id, { status: CONTACTED.includes(t.prev) ? t.prev : (t.falou ? "contatado" : t.clicked ? "visto" : "novo") }); if (c.hidden) { c.hidden = false; saveC(); } renderAll(); }
+    if (act === "back") { const t = tget(id); tset(id, { status: CONTACTED.includes(t.prev) ? t.prev : (t.falou ? "contatado" : t.clicked ? "visto" : "novo") }); if (c.hidden) { c.hidden = false; fset(c); } renderAll(); }
     if (act === "open") { const p = { clicked: new Date().toISOString() }; if (tstat(id) === "novo") p.status = "visto"; tset(id, p); const card = el.closest(".card"); const nb = card && [...card.querySelectorAll(".badge")].find(b => b.textContent === "Novo"); if (nb) nb.remove(); }
   });
   document.addEventListener("change", e => {
@@ -741,14 +961,14 @@
       return;
     }
     const bk = t.closest("[data-bid]");
-    if (t.dataset.bf && bk) { const b = brokers.find(x => x.id === bk.dataset.bid); if (b) { b[t.dataset.bf] = t.value; saveB(); } }
+    if (t.dataset.bf && bk) { const b = brokers.find(x => x.id === bk.dataset.bid); if (b) { b[t.dataset.bf] = t.value; bset(b); } }
     if (t.id === "imp-file" && t.files[0]) importJSON(t.files[0]);
   });
   document.addEventListener("input", e => {
     const t = e.target, host = t.closest("[data-id]");
     if (t.dataset.f && host && ["notas","nome","imob","tel","email"].includes(t.dataset.f)) { tset(host.dataset.id, { [t.dataset.f]: t.value }); stamp(t.closest(".card"), host.dataset.id); }
     const bk = t.closest("[data-bid]");
-    if (t.dataset.bf && bk && t.tagName === "TEXTAREA") { const b = brokers.find(x => x.id === bk.dataset.bid); if (b) { b.notes = t.value; saveB(); } }
+    if (t.dataset.bf && bk && t.tagName === "TEXTAREA") { const b = brokers.find(x => x.id === bk.dataset.bid); if (b) { b.notes = t.value; bset(b); } }
   });
 
   /* ---------- export / backup ---------- */
@@ -764,7 +984,7 @@
         (j.favoritos || []).forEach(id => { const c = cands.find(x => x.id === id); if (c && !c.favorite) { c.favorite = true; n++; } });
         (j.ocultos || []).forEach(id => { const c = cands.find(x => x.id === id); if (c) c.hidden = true; });
         if (Array.isArray(j.corretores)) { brokers = j.corretores; saveB(); }
-        saveT(); saveC(); renderAll(); alert(n + " registro(s) restaurado(s).");
+        saveT(); saveC(); Object.keys(track).forEach(id => sync.queue("t:" + id, track[id])); cands.filter(c => c.favorite || c.hidden).forEach(c => { c.fupd = new Date().toISOString(); sync.queue("f:" + c.id, { favorite: c.favorite, hidden: c.hidden, updated: c.fupd }); }); saveC(); renderAll(); alert(n + " registro(s) restaurado(s).");
       } catch (err) { alert("Arquivo inválido."); }
       $("#imp-file").value = "";
     };
@@ -778,7 +998,7 @@
     download("haven-cockpit-acompanhamento.csv", "﻿" + lines.join("\r\n"), "text/csv;charset=utf-8");
   });
 
-  syncControls(); renderAll();
+  syncControls(); renderAll(); renderAjustes(); if (sync.key) sync.pull();
 })();
 </script>
 </body>
