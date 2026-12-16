@@ -133,6 +133,10 @@
   .actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 4px; }
   .actions a { background: var(--espresso); color: var(--ivory); text-decoration: none; font-size: 13px; padding: 8px 14px; border-radius: 999px; }
   .actions button { border: 0; background: none; color: var(--ink-muted); font-size: 12px; cursor: pointer; text-decoration: underline; }
+  .actions .nope { text-decoration: none; border: 1px solid var(--plum); color: var(--plum); background: transparent; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; }
+  .actions .nope:hover { background: var(--plum); color: #fff; }
+  .actions .back { text-decoration: none; border: 1px solid var(--forest); color: var(--forest); background: transparent; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; }
+  .card.is-nope .band { filter: grayscale(.85); }
   .empty { padding: 60px 0; text-align: center; font-family: var(--serif); font-size: 22px; color: var(--ink-muted); }
 
   /* Other tabs ========================================== */
@@ -206,6 +210,7 @@
     <nav class="tabs">
       <button data-tab="terrenos" class="on">Terrenos<span class="n" id="n-terrenos"></span></button>
       <button data-tab="acomp">Meu acompanhamento<span class="n" id="n-acomp"></span></button>
+      <button data-tab="nao">Não interessa<span class="n" id="n-nao"></span></button>
       <button data-tab="regioes">Regiões<span class="n" id="n-regioes"></span></button>
       <button data-tab="corretores">Corretores<span class="n" id="n-corretores"></span></button>
       <button data-tab="portais">Buscar nos portais</button>
@@ -221,7 +226,7 @@
       <label class="f"><span>Cidades</span><input id="cities" class="city" type="text" placeholder="ex.: Itu, Sorocaba" list="city-list"><datalist id="city-list"></datalist></label>
       <label class="f"><span>Área</span><select id="area"><option value="">Todas</option><option value="alvo">30 a 50 ha</option><option value="40">36 a 44 ha</option><option value="maior">Acima de 50 ha</option></select></label>
       <label class="f"><span>Orçamento</span><select id="budget"><option value="">Todos</option><option value="yes">Até R$ 15M</option><option value="stretch">Acima de R$ 15M</option></select></label>
-      <label class="f"><span>Meu status</span><select id="status-f"><option value="ativos">Ativos</option><option value="">Todos</option></select></label>
+      <label class="f"><span>Meu status</span><select id="status-f"><option value="ativos">Todos ativos</option></select></label>
       <div class="f"><span>Mostrar só</span><div class="chips">
         <button class="chip" data-chip="fav">★ Favoritos</button>
         <button class="chip" data-chip="contato">Já contatei</button>
@@ -241,6 +246,11 @@
     <div class="trk-actions"><button class="btn" id="exp-csv">Exportar CSV</button><button class="btn" id="exp-json">Fazer backup</button><button class="btn" id="imp-json">Restaurar backup</button><input type="file" id="imp-file" accept="application/json" hidden></div>
     <div class="note">Favoritos, contatos e comentários ficam salvos neste navegador. O refresh semanal não apaga nada. Pra levar pra outro computador ou celular, faça um backup aqui e restaure lá.</div>
     <div id="acomp"></div>
+  </section>
+
+  <section id="tab-nao" hidden>
+    <div class="sec-h"><h2>Não interessa</h2><p>Áreas que vocês já viram e descartaram. Saem da lista principal e ficam guardadas aqui, com os comentários. Dá pra trazer qualquer uma de volta.</p></div>
+    <div id="nao"></div>
   </section>
 
   <section id="tab-regioes" hidden>
@@ -271,7 +281,7 @@
   "use strict";
   const RAIO_LABEL = "★ Raio prioritário · entre Boa Vista e Cacau Park";
   const CK = "mh-cand-v11", BK = "mh-brok-v3", TK = "mh-track-v1", UK = "haven-cockpit-ui-v1";
-  const TSTAT = {novo:"Novo", visto:"Abri o anúncio", gostei:"Gostei", contatado:"Falei com o corretor", visita:"Visita marcada", visitado:"Já visitei", proposta:"Proposta", dispensado:"Dispensado"};
+  const TSTAT = {novo:"Novo", visto:"Abri o anúncio", gostei:"Gostei", contatado:"Falei com o corretor", visita:"Visita marcada", visitado:"Já visitei", proposta:"Proposta", dispensado:"Vimos, não interessa"};
   const TORDER = Object.keys(TSTAT);
   const CONTACTED = ["contatado","visita","visitado","proposta"];
   const BSTAT = { contatar: "A contatar", contatado: "Contatado", conversa: "Em conversa", visita: "Visitando", descartado: "Descartado" };
@@ -300,6 +310,7 @@
   SEED_BROKERS.forEach(b => { if (!brokers.some(x => x.id === b.id)) brokers.push({ ...b }); });
   let track = store.get(TK, {}) || {};
   const ui = Object.assign({ tab: "terrenos", sort: "score", km: "", cities: "", area: "", budget: "", status: "ativos", chips: [], group: true }, store.get(UK, {}));
+  if (ui.status === "dispensado" || ui.status === "") ui.status = "ativos";
   const saveC = () => store.set(CK, cands.map(c => ({ id: c.id, favorite: c.favorite, hidden: c.hidden })));
   const saveB = () => store.set(BK, brokers);
   const saveT = () => store.set(TK, track);
@@ -341,8 +352,8 @@
     if (ui.area === "maior") f = f.filter(c => c.area_ha > 50);
     if (ui.budget === "yes") f = f.filter(c => c.precoNum > 0 && c.precoNum <= 15000000);
     if (ui.budget === "stretch") f = f.filter(c => c.precoNum > 15000000);
-    if (ui.status === "ativos") f = f.filter(c => tstat(c.id) !== "dispensado" && !c.hidden);
-    else if (ui.status) f = f.filter(c => tstat(c.id) === ui.status);
+    if (ui.status && ui.status !== "ativos") f = f.filter(c => tstat(c.id) === ui.status);
+    else f = f.filter(c => tstat(c.id) !== "dispensado" && !c.hidden);
     if (ch.has("fav")) f = f.filter(c => c.favorite);
     if (ch.has("contato")) f = f.filter(c => contacted(c.id));
     if (ch.has("semcontato")) f = f.filter(c => !contacted(c.id));
@@ -371,8 +382,8 @@
     const ls = c.linkStatus || "direct";
     const lsLabel = { direct: "Anúncio direto", catalog: "Catálogo · buscar código", search: "Sem anúncio · falar com corretor" }[ls];
     const linkText = { direct: "Ver anúncio", catalog: "Abrir catálogo", search: "Abrir busca" }[ls];
-    const out = st === "dispensado" || c.hidden || isInactive(c);
-    return '<article class="card' + (c.favorite ? " is-fav" : "") + (out ? " is-out" : "") + '" data-id="' + esc(c.id) + '">'
+    const out = c.hidden || isInactive(c);
+    return '<article class="card' + (c.favorite ? " is-fav" : "") + (st === "dispensado" ? " is-nope" : "") + (out ? " is-out" : "") + '" data-id="' + esc(c.id) + '">'
       + '<div class="band' + (fg !== "#fff" ? " dark-t" : "") + '" style="--c:' + bg + ';--t:' + fg + '">'
       +   '<div class="band-top"><span class="kick">' + hl(c.cidade || c.regiao) + (k ? ' · ~' + k + ' km de SP' : '') + '</span>'
       +   '<button class="star' + (c.favorite ? " on" : "") + '" data-act="fav" title="' + (c.favorite ? "Tirar dos favoritos" : "Favoritar") + '" aria-label="Favoritar">' + (c.favorite ? "★" : "☆") + '</button></div>'
@@ -403,7 +414,7 @@
       +     '<div class="saved">' + (t.updated ? "salvo em " + new Date(t.updated).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "") + '</div>'
       +   '</div>'
       +   '<div class="actions">' + (c.link ? '<a href="' + esc(c.link) + '" target="_blank" rel="noopener" data-act="open">' + linkText + ' →</a>' : '<span></span>')
-      +   '<button data-act="hide">' + (c.hidden ? "mostrar de novo" : "ocultar") + '</button></div>'
+      +   (st === "dispensado" ? '<button class="back" data-act="back">Voltar pra lista</button>' : '<button class="nope" data-act="nope">Vimos, não interessa</button>') + '</div>'
       + '</div></article>';
   }
 
@@ -483,16 +494,23 @@
       : '<div class="empty">Nada ainda. Marque uma estrela, "já entrei em contato" ou escreva um comentário em qualquer área.</div>';
   }
 
+  function renderNao() {
+    let list = cands.filter(c => tstat(c.id) === "dispensado" || c.hidden);
+    if (terms.length) list = list.filter(c => matches(hay(c)));
+    list.sort((a,b) => (tget(b.id).updated || "").localeCompare(tget(a.id).updated || ""));
+    $("#n-nao").textContent = list.length;
+    $("#nao").innerHTML = list.length ? '<div class="grid" style="margin:16px 0 40px">' + list.map(cardHTML).join("") + '</div>' : '<div class="empty">Nenhuma área descartada ainda.</div>';
+  }
   function renderAll() {
     document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === ui.tab));
     document.querySelectorAll("main > section").forEach(s => { s.hidden = s.id !== "tab-" + ui.tab; });
-    renderCards(); renderAcomp(); renderRegions(); renderBrokers(); renderPortals();
+    renderCards(); renderNao(); renderAcomp(); renderRegions(); renderBrokers(); renderPortals();
   }
 
   /* ---------- controls ---------- */
   function syncControls() {
     $("#sort").value = ui.sort; $("#km").value = ui.km; $("#cities").value = ui.cities; $("#area").value = ui.area; $("#budget").value = ui.budget;
-    const sf = $("#status-f"); if (sf.options.length < 3) sf.insertAdjacentHTML("beforeend", TORDER.map(s => '<option value="' + s + '">' + TSTAT[s] + '</option>').join(""));
+    const sf = $("#status-f"); if (sf.options.length < 2) sf.insertAdjacentHTML("beforeend", TORDER.filter(s => s !== "dispensado").map(s => '<option value="' + s + '">' + TSTAT[s] + '</option>').join(""));
     sf.value = ui.status;
     document.querySelectorAll(".chip").forEach(b => b.classList.toggle("on", ui.chips.includes(b.dataset.chip)));
     const cities = [...new Set(cands.map(c => c.cidade).filter(Boolean))].sort((a,b) => (CITY_KM[a] || 999) - (CITY_KM[b] || 999));
@@ -520,7 +538,8 @@
     if (act === "more") { const p = el.previousElementSibling; p.classList.toggle("open"); el.textContent = p.classList.contains("open") ? "fechar" : "ler tudo"; return; }
     if (!c) return;
     if (act === "fav") { c.favorite = !c.favorite; saveC(); renderAll(); }
-    if (act === "hide") { c.hidden = !c.hidden; saveC(); renderCards(); }
+    if (act === "nope") { tset(id, { prev: tstat(id), status: "dispensado", descartado: new Date().toISOString() }); renderAll(); }
+    if (act === "back") { const t = tget(id); tset(id, { status: CONTACTED.includes(t.prev) ? t.prev : (t.falou ? "contatado" : t.clicked ? "visto" : "novo") }); if (c.hidden) { c.hidden = false; saveC(); } renderAll(); }
     if (act === "open") { const p = { clicked: new Date().toISOString() }; if (tstat(id) === "novo") p.status = "visto"; tset(id, p); }
   });
   document.addEventListener("change", e => {
