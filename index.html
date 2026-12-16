@@ -192,7 +192,7 @@
       <div><span class="kick">Área</span><b>30 – 50 ha</b></div>
       <div><span class="kick">Densidade</span><b>~80 casas</b></div>
       <div><span class="kick">Distância</span><b>até 2h de SP</b></div>
-      <div><span class="kick">Orçamento</span><b>até R$ 15M</b></div>
+      <div><span class="kick">Orçamento</span><b>caso a caso</b></div>
       <div><span class="kick">Fechar em</span><b>3 – 6 meses</b></div>
     </div>
     <p class="updated">Última atualização: 15 de dezembro de 2026 · refresh toda segunda, 8h</p>
@@ -225,7 +225,7 @@
       <label class="f"><span>Raio de SP (km)</span><input id="km" class="km" type="number" min="0" step="10" placeholder="todos" list="km-presets"><datalist id="km-presets"><option value="60"><option value="80"><option value="100"><option value="120"><option value="150"></datalist></label>
       <label class="f"><span>Cidades</span><input id="cities" class="city" type="text" placeholder="ex.: Itu, Sorocaba" list="city-list"><datalist id="city-list"></datalist></label>
       <label class="f"><span>Área</span><select id="area"><option value="">Todas</option><option value="alvo">30 a 50 ha</option><option value="40">36 a 44 ha</option><option value="maior">Acima de 50 ha</option></select></label>
-      <label class="f"><span>Orçamento</span><select id="budget"><option value="">Todos</option><option value="yes">Até R$ 15M</option><option value="stretch">Acima de R$ 15M</option></select></label>
+      <label class="f"><span>Preço</span><select id="budget"><option value="">Todos</option><option value="5">Até R$ 5M</option><option value="10">Até R$ 10M</option><option value="15">Até R$ 15M</option><option value="20">Até R$ 20M</option></select></label>
       <label class="f"><span>Meu status</span><select id="status-f"><option value="ativos">Todos ativos</option></select></label>
       <div class="f"><span>Mostrar só</span><div class="chips">
         <button class="chip" data-chip="fav">★ Favoritos</button>
@@ -310,6 +310,7 @@
   SEED_BROKERS.forEach(b => { if (!brokers.some(x => x.id === b.id)) brokers.push({ ...b }); });
   let track = store.get(TK, {}) || {};
   const ui = Object.assign({ tab: "terrenos", sort: "score", km: "", cities: "", area: "", budget: "", status: "ativos", chips: [], group: true }, store.get(UK, {}));
+  if (!["","5","10","15","20"].includes(String(ui.budget))) ui.budget = "";
   if (ui.status === "dispensado" || ui.status === "") ui.status = "ativos";
   const saveC = () => store.set(CK, cands.map(c => ({ id: c.id, favorite: c.favorite, hidden: c.hidden })));
   const saveB = () => store.set(BK, brokers);
@@ -350,8 +351,7 @@
     if (ui.area === "alvo") f = f.filter(c => c.area_ha >= 30 && c.area_ha <= 50);
     if (ui.area === "40") f = f.filter(c => c.area_ha >= 36 && c.area_ha <= 44);
     if (ui.area === "maior") f = f.filter(c => c.area_ha > 50);
-    if (ui.budget === "yes") f = f.filter(c => c.precoNum > 0 && c.precoNum <= 15000000);
-    if (ui.budget === "stretch") f = f.filter(c => c.precoNum > 15000000);
+    if (Number(ui.budget)) f = f.filter(c => c.precoNum > 0 && c.precoNum <= Number(ui.budget) * 1e6);
     if (ui.status && ui.status !== "ativos") f = f.filter(c => tstat(c.id) === ui.status);
     else f = f.filter(c => tstat(c.id) !== "dispensado" && !c.hidden);
     if (ch.has("fav")) f = f.filter(c => c.favorite);
@@ -388,7 +388,7 @@
       +   '<div class="band-top"><span class="kick">' + hl(c.cidade || c.regiao) + (k ? ' · ~' + k + ' km de SP' : '') + '</span>'
       +   '<button class="star' + (c.favorite ? " on" : "") + '" data-act="fav" title="' + (c.favorite ? "Tirar dos favoritos" : "Favoritar") + '" aria-label="Favoritar">' + (c.favorite ? "★" : "☆") + '</button></div>'
       +   '<div class="band-area">' + fmtHa(c.area_ha) + '<small>ha</small></div>'
-      +   '<div class="badges">' + (isNew ? '<span class="badge solid">Novo</span>' : '') + (c.oferta ? '<span class="badge">Oferta</span>' : '') + (c.precoNum > 15000000 ? '<span class="badge">Stretch</span>' : '') + (contacted(c.id) ? '<span class="badge">Contatado</span>' : '') + '</div>'
+      +   '<div class="badges">' + (isNew ? '<span class="badge solid">Novo</span>' : '') + (c.oferta ? '<span class="badge">Oferta</span>' : '') + (contacted(c.id) ? '<span class="badge">Contatado</span>' : '') + '</div>'
       +   '<div class="score"><b>' + sc + '</b><span>score</span></div>'
       + '</div>'
       + '<div class="body">'
